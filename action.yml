@@ -187,8 +187,15 @@ runs:
         bun install --frozen-lockfile
         echo "Base-action dependencies installed"
         cd -
-        # Install Claude Code globally
-        bun install -g @anthropic-ai/claude-code@2.1.332
+        # Install Claude Code globally. Since 2.x `claude` is a native binary set up by a postinstall script,
+        # which `bun install -g` does not run (spawn fails with ENOEXEC); npm does.
+        if command -v npm >/dev/null 2>&1; then
+          npm install -g @anthropic-ai/claude-code@2.1.332
+        else
+          bun install -g @anthropic-ai/claude-code@2.1.332
+          bun pm -g trust @anthropic-ai/claude-code || true
+        fi
+        claude --version
 
     - name: Setup Network Restrictions
       if: steps.prepare.outputs.contains_trigger == 'true' && inputs.experimental_allowed_domains != ''
