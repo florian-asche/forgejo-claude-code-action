@@ -104,6 +104,10 @@ inputs:
   forgejo_token:
     description: "Forgejo access token with repo and pull request permissions"
     required: false
+  skip_permission_check:
+    description: "Skip the check that the triggering actor has write access. Needed when the token user is not a repo admin (Forgejo returns 403). Only use together with a workflow condition that restricts who can trigger the run."
+    required: false
+    default: "false"
 
   max_turns:
     description: "Maximum number of conversation turns"
@@ -167,6 +171,7 @@ runs:
         OVERRIDE_PROMPT: ${{ inputs.override_prompt }}
         MCP_CONFIG: ${{ inputs.mcp_config }}
         OVERRIDE_GITHUB_TOKEN: ${{ inputs.github_token }}
+        SKIP_PERMISSION_CHECK: ${{ inputs.skip_permission_check }}
         GITHUB_RUN_ID: ${{ github.run_id }}
         USE_STICKY_COMMENT: ${{ inputs.use_sticky_comment }}
         ACTIONS_TOKEN: ${{ github.token }}

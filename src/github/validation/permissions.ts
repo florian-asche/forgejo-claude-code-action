@@ -14,6 +14,15 @@ export async function checkWritePermissions(
 ): Promise<boolean> {
   const { repository, actor } = context;
 
+  // Forgejo only lets repo admins query another user's permission (403 for a non-admin bot token).
+  // Opt-in skip for workflows that already restrict who can trigger the run (e.g. an `if:` on the PR author).
+  if (process.env.SKIP_PERMISSION_CHECK === "true") {
+    core.warning(
+      `Skipping permission check for actor ${actor} (skip_permission_check=true)`,
+    );
+    return true;
+  }
+
   try {
     core.info(`Checking permissions for actor: ${actor}`);
 
